@@ -48,8 +48,7 @@ namespace API.Controllers
 
         [HttpGet]
         public async Task<ActionResult<PaginatedResult<Member>>> GetMemberLikes(
-            [FromQuery] LikesParams likesParams
-        )
+            [FromQuery] LikesParams likesParams)
         {
             likesParams.MemberId = User.GetMemberId();
             var members = await likesRepository.GetMemberLikes(likesParams);
