@@ -28,6 +28,11 @@ export const loadingInterceptor: HttpInterceptorFn = (req, next) => {
     invalidatCache('/likes')
   }
 
+
+  if (req.method.includes('POST') && req.url.includes('/messages')) {
+    invalidatCache('/messages')
+  }
+
   if (req.method === 'GET'){
     const cachedResponse = cache.get(cacheKey);
     if(cachedResponse) {
