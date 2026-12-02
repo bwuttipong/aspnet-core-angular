@@ -6,6 +6,7 @@ using API.Interfaces;
 using API.Middleware;
 using API.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 
@@ -27,7 +28,16 @@ builder.Services.AddScoped<IMemberRepository, MemberRepository>();
 builder.Services.AddScoped<IMessageRepository, MessageRepository>();
 builder.Services.AddScoped<ILikesRepository, LikesRepository>();
 builder.Services.AddScoped<LogUserActivity>();
-builder.Services.Configure<CloudnarySettings>(builder.Configuration.GetSection("CloudinarySettings"));
+builder.Services.Configure<CloudnarySettings>(builder.Configuration
+    .GetSection("CloudinarySettings"));
+builder.Services.AddIdentityCore<AppUser>(opt =>
+{
+    opt.Password.RequireNonAlphanumeric = false;
+    opt.User.RequireUniqueEmail = true;
+})
+.AddRoles<IdentityRole>()
+.AddEntityFrameworkStores<AppDbContext>();
+
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
@@ -74,8 +84,15 @@ var services = scope.ServiceProvider;
 try
 {
     var context = services.GetRequiredService<AppDbContext>();
+    var userManager = services.GetRequiredService<UserManager<AppUser>>();
     await context.Database.MigrateAsync();
-    await Seed.SeedUsers(context);
+    // await Seed.SeedUsers(context);
+    await Seed.SeedUsers(userManager); // we are going to use user manager instead of context because we are using identity framework
+
+    /*
+        dotnet ef databasee drop
+        dotnet watch
+    */
 
     // we need to delete our existing database as one of the checks in our seed class is
     // dotnet ef database drop

@@ -12,7 +12,7 @@ using Microsoft.VisualBasic;
 
 namespace API.Services
 {
-    public class TokenService(IConfiguration config) : ITokenService
+    public class TokenService(IConfiguration config, UserManager<AppUser> userManager) : ITokenService
     {
         public string CreateToken(AppUser user)
         {

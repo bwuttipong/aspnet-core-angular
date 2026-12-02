@@ -13,18 +13,20 @@ using API.DTOs;
 using Microsoft.EntityFrameworkCore;
 using API.Interfaces;
 using API.Extensions;
+using Microsoft.AspNetCore.Identity;
 namespace API.Controllers
 {
 
-    public class AccountController(AppDbContext context, ITokenService tokenService) : BaseApiController
+    public class AccountController(UserManager<AppUser> userManager, ITokenService tokenService) : BaseApiController //AppDbContext context
     {
         [HttpPost("register")] // api/account/register
         public async Task<ActionResult<UserDto>> Register(RegisterDto registerDto)
         {
 
-            if (await EmailExists(registerDto.Email)) return BadRequest("Email taken");
+            // we don't need to check if the email exists because we are using identity framework and it will check for us
+            // if (await EmailExists(registerDto.Email)) return BadRequest("Email taken");
 
-            var hmac = new HMACSHA512();
+            // var hmac = new HMACSHA512();
 
             var user = new AppUser
             {
@@ -32,7 +34,7 @@ namespace API.Controllers
               Email = registerDto.Email,
             //   PasswordHash = hmac.ComputeHash(Encoding.UTF8.GetBytes(registerDto.Password)),
             //   PasswordSalt = hmac.Key ,Okay.
-            UserName = registerDto.Email,
+            UserName = registerDto.Email, // required by identity framework, we are using email as username
               Member = new Member
               {
                 DisplayName = registerDto.DisplayName,
@@ -43,9 +45,20 @@ namespace API.Controllers
               }
             };
 
-            context.Users.Add(user);
+            // context.Users.Add(user);
 
-            await context.SaveChangesAsync();
+            // await context.SaveChangesAsync();
+
+            var result = await userManager.CreateAsync(user, registerDto.Password);
+            if (!result.Succeeded)
+            {
+                foreach (var error in result.Errors)
+                {
+                    ModelState.AddModelError(error.Code, error.Description);
+                }
+
+                return ValidationProblem();
+            }
 
             return user.ToDto(tokenService);
         }
@@ -53,7 +66,8 @@ namespace API.Controllers
         [HttpPost("login")]
         public async Task<ActionResult<UserDto>> Login(LoginDto loginDto)
         {
-            var user = await context.Users.SingleOrDefaultAsync(x => x.Email == loginDto.Email);
+            // var user = await context.Users.SingleOrDefaultAsync(x => x.Email == loginDto.Email);
+            var user = await userManager.FindByEmailAsync(loginDto.Email);
 
             if (user == null) return Unauthorized("Invalid email address");
 
@@ -65,7 +79,8 @@ namespace API.Controllers
             // {
             //     if (computedHash[i] != user.PasswordHash[i]) return Unauthorized("Invalid password");
             // }
-
+            var result = await userManager.CheckPasswordAsync(user, loginDto.Password);
+            if (!result) return Unauthorized("Invalid password");
             return user.ToDto(tokenService);
         }
 
