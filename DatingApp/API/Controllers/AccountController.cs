@@ -60,7 +60,9 @@ namespace API.Controllers
                 return ValidationProblem();
             }
 
-            return user.ToDto(tokenService);
+            var roleResult = await userManager.AddToRoleAsync(user, "Member");
+
+            return await user.ToDto(tokenService);
         }
 
         [HttpPost("login")]
@@ -81,12 +83,12 @@ namespace API.Controllers
             // }
             var result = await userManager.CheckPasswordAsync(user, loginDto.Password);
             if (!result) return Unauthorized("Invalid password");
-            return user.ToDto(tokenService);
+            return await user.ToDto(tokenService);
         }
 
         private async Task<bool> EmailExists(string email)
         {
-            return await context.Users.AnyAsync(x => x.Email!.ToLower() == email.ToLower());
+            return await userManager.Users.AnyAsync(x => x.Email!.ToLower() == email.ToLower());
         }
     }
 }
