@@ -13,6 +13,8 @@ import { MemberMessages } from '../features/members/member-messages/member-messa
 import { MemberPhotos } from '../features/members/member-photos/member-photos';
 import { memberResolver } from '../features/members/member-resolver';
 import { preventUnsavedChangesGuard } from '../core/guards/prevent-unsaved-changes-guard';
+import { Admin } from '../features/admin/admin';
+import { adminGuard } from '../core/guards/admin-guard';
 
 export const routes: Routes = [
     {
@@ -20,7 +22,7 @@ export const routes: Routes = [
         runGuardsAndResolvers: 'always',
         canActivate: [authenGuard],
         children: [
-            {path: 'members', component: MemberList},
+            { path: 'members', component: MemberList },
             {
                 path: 'members/:id',
                 resolve: {member: memberResolver},
@@ -35,8 +37,9 @@ export const routes: Routes = [
                     {path: 'messages', component: MemberMessages, title: 'Messages'},
                 ]
             },
-            {path: 'lists', component: Lists},
-            {path: 'messages', component: Messages},
+            { path: 'lists', component: Lists },
+            { path: 'messages', component: Messages },
+            { path: 'admin', component: Admin, canActivate: [adminGuard], title: 'Admin' }
         ]
     },
     { path: "errors", component: TestErrors},

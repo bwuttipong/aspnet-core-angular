@@ -36,6 +36,31 @@ namespace API.Controllers
             return Ok(userList);
         }
 
+        [Authorize(Policy = "RequireAdminRole")]
+        [HttpPost("edit-roles/{userId}")]
+        public async Task<ActionResult> EditRoles(string userId, [FromQuery] string roles)
+        {
+            if (string.IsNullOrEmpty(roles))
+                return BadRequest("You must select at least one role");
+
+            var selectedRoles = roles.Split(",").ToArray();
+            var user = await userManager.FindByIdAsync(userId);
+
+            if (user == null) return NotFound("Could not retrieve user");
+
+            var userRoles = await userManager.GetRolesAsync(user);
+
+            var result = await userManager.AddToRolesAsync(user, selectedRoles.Except(userRoles));
+
+            if (!result.Succeeded) return BadRequest("Failed to add roles");
+
+            result = await userManager.RemoveFromRolesAsync(user, userRoles.Except(selectedRoles));
+
+            if (!result.Succeeded) return BadRequest("Failed to remove from roles");
+
+            return Ok(await userManager.GetRolesAsync(user));
+        }
+
         [Authorize(Policy = "ModeratePhotoRole")]
         [HttpGet("photo-to-moderate")]
         public ActionResult GetPhotoForModeration()
