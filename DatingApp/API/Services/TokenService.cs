@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IdentityModel.Tokens.Jwt;
 using System.Linq;
 using System.Security.Claims;
+using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
 using API.Entities;
@@ -40,7 +41,7 @@ namespace API.Services
             var tokenDescription = new SecurityTokenDescriptor
             {
               Subject = new ClaimsIdentity(claims),
-              Expires = DateTime.UtcNow.AddDays(7),
+              Expires = DateTime.UtcNow.AddMinutes(7),
               SigningCredentials = creds
             };
 
@@ -48,6 +49,12 @@ namespace API.Services
             var token = tokenHandler.CreateToken(tokenDescription);
 
             return tokenHandler.WriteToken(token);
+        }
+
+        public string GenerateRefreshToken()
+        {
+            var randomBytes = RandomNumberGenerator.GetBytes(64);
+            return Convert.ToBase64String(randomBytes);
         }
     }
 }

@@ -60,9 +60,12 @@ builder.Services.AddAuthorizationBuilder()
 var app = builder.Build();
 app.UseMiddleware<ExceptionMiddleware>();
 app.UseCors(opt =>
-{
-    opt.AllowAnyHeader().AllowAnyMethod().WithOrigins("https://localhost:4200", "http://localhost:4200");
-});
+    opt
+    .AllowAnyHeader()
+    .AllowAnyMethod()
+    .AllowCredentials() // refresh token cookie is not going to be sent unless we allow credentials
+    .WithOrigins("https://localhost:4200", "http://localhost:4200"));
+
 app.UseAuthentication();
 app.UseAuthorization();
 // this is not somthing we're going to use.

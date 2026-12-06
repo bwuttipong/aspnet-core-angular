@@ -13,20 +13,43 @@ export class AccountService {
     private baseUrl = environment.apiUrl;
 
     register(creds: RegisterCreds) {
-        return this.http.post<User>(this.baseUrl + 'account/register', creds).pipe(
+        return this.http.post<User>(this.baseUrl + 'account/register', creds, 
+            {withCredentials: true}).pipe(
             tap(user => {
                 if (user) {
                     this.setCurrentUser(user);
+                    this.startRefreshTokenInterval();
                 }
             })
         );
     }
 
+    refrshToken() {
+        return this.http.post<User>(this.baseUrl + 'account/refresh-token', {}, 
+            {withCredentials: true});
+    }
+
+    startRefreshTokenInterval() {
+        setInterval(() => {
+            this.http.post<User>(this.baseUrl + 'account/refresh-token', {}, 
+            {withCredentials: true}).subscribe({
+                next: user =>{
+                    this.setCurrentUser(user);
+                },
+                error: () => {
+                    this.logout();
+                }
+            });
+        }, 5 * 60 * 1000); // 10 * 1000 10 seconds, 5 * 60 * 1000 5 minutes
+    }
+
     login(creds: LoginCreds) {
-        return this.http.post<User>(this.baseUrl + 'account/login', creds).pipe(
+        return this.http.post<User>(this.baseUrl + 'account/login', creds, 
+            {withCredentials: true}).pipe(
             tap(user => {
                 if (user) {
                     this.setCurrentUser(user);
+                    this.startRefreshTokenInterval();
                 }
             })
         );
@@ -40,7 +63,7 @@ export class AccountService {
     }
 
     logout(){
-        localStorage.removeItem('user');
+        // localStorage.removeItem('user');
         localStorage.removeItem('filters');
         this.likesService.clearLikeIds();
         this.currentUser.set(null);
