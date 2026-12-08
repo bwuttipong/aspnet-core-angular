@@ -32,6 +32,7 @@ builder.Services.AddScoped<LogUserActivity>();
 builder.Services.Configure<CloudnarySettings>(builder.Configuration
     .GetSection("CloudinarySettings"));
 builder.Services.AddSignalR();
+builder.Services.AddSingleton<PresenceTracker>();
 
 builder.Services.AddIdentityCore<AppUser>(opt =>
 {

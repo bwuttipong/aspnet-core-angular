@@ -4,11 +4,13 @@ import { LoginCreds, RegisterCreds, User } from '../../types/user';
 import { tap } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { LikesService } from './likes-service';
+import { PresenceService } from './presence-service';
 
 @Service()
 export class AccountService {
     private http = inject(HttpClient);
     private likesService = inject(LikesService);
+    private presenceService = inject(PresenceService);
     currentUser = signal<User | null>(null);
     private baseUrl = environment.apiUrl;
 
@@ -60,11 +62,14 @@ export class AccountService {
         localStorage.setItem('user', JSON.stringify(user))
         this.currentUser.set(user)
         this.likesService.getLikeIds();
+
+        this.presenceService.createHubConnection(user);
     }
 
     logout(){
         // localStorage.removeItem('user');
         localStorage.removeItem('filters');
+        this.presenceService.stopHubConnection();
         this.likesService.clearLikeIds();
         this.currentUser.set(null);
     }
