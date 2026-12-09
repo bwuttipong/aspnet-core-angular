@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 import { Member } from '../../../types/member';
 import { AgePipe } from '../../../core/pipes/age-pipe';
 import { LikesService } from '../../../core/services/likes-service';
+import { PresenceService } from '../../../core/services/presence-service';
 
 @Component({
   imports: [RouterLink, AgePipe],
@@ -12,8 +13,11 @@ import { LikesService } from '../../../core/services/likes-service';
 })
 export class MemberCard {
   private likeService = inject(LikesService);
+  private presenceService = inject(PresenceService)
   member = input.required<Member>();
   protected hasLiked = computed(() => this.likeService.likeIds().includes(this.member().id));
+  protected isOnline = computed(() => 
+      this.presenceService.onlineUsers().includes(this.member().id))
 
   toggleLike(event: Event){
     event.stopPropagation();

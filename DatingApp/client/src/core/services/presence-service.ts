@@ -27,16 +27,16 @@ export class PresenceService {
             .withAutomaticReconnect()
             .build();
 
-        this.hubConnection.on('UserOnline', (username: string) => {
-            this.toast.success(username + ' has connected');
+        this.hubConnection.on('UserOnline', userId => {
+            this.onlineUsers.update(users => [...users, userId])
         });
 
-        this.hubConnection.on('UserOffline', (username: string) => {
-            this.toast.info(username + ' has disconnected');
+        this.hubConnection.on('UserOffline', userId => {
+            this.onlineUsers.update(users => users.filter(x => x !== userId))
         });
 
-        this.hubConnection.on('GetOnlineUsers', (users: string[]) => {
-            this.onlineUsers.set(users);
+        this.hubConnection.on('GetOnlineUsers', (userIds: string[]) => {
+            this.onlineUsers.set(userIds);
         });
 
         this.hubConnection.start()

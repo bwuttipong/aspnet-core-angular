@@ -5,6 +5,8 @@ import { MessageService } from '../../../core/services/message-service';
 import { DatePipe } from '@angular/common';
 import { TimeAgoPipe } from '../../../core/pipes/time-ago-pipe';
 import { FormsModule } from '@angular/forms';
+import { PresenceService } from '../../../core/services/presence-service';
+import { ActivatedRoute } from '@angular/router';
 
 @Component({
   imports: [DatePipe, TimeAgoPipe, FormsModule],
@@ -14,14 +16,16 @@ import { FormsModule } from '@angular/forms';
 })
 export class MemberMessages implements OnInit {
   @ViewChild('messageEndRef') messageEndRef!: ElementRef;
-  private messageService = inject(MessageService);
+  protected messageService = inject(MessageService);
   private memberService = inject(MemberService);
-  protected messages = signal<Message[]>([]);
+  protected presenceService = inject(PresenceService);
+  private route = inject(ActivatedRoute);
+  // protected messages = signal<Message[]>([]);
   protected messageContent = '';
 
   constructor() {
     effect(() => {
-      const currentMessages = this.messages();
+      const currentMessages = this.messageService.messageThread(); //this.messages();
       if (currentMessages.length > 0) {
         this.scrollToBottom();
       }
@@ -29,7 +33,14 @@ export class MemberMessages implements OnInit {
   }
 
   ngOnInit(): void {
-    this.loadMessage();
+    // this.loadMessage();
+    this.route.parent?.paramMap.subscribe({
+      next: params => {
+        const otherUserId = params.get('id');
+        if(!otherUserId) throw new Error('Cannot connec to hub');
+        this.messageService.createHubConnection(otherUserId);
+      }
+    });
   }
 
   loadMessage() {
@@ -49,15 +60,19 @@ export class MemberMessages implements OnInit {
   sendMessage() {
     const recipientId = this.memberService.member()?.id;
     if(!recipientId) return;
-    this.messageService.sendMessage(recipientId, this.messageContent).subscribe({
-      next: message => {
-        this.messages.update(messages => {
-          message.currentUserSender = true;
-          return [...messages, message]
-        });
-        this.messageContent = '';
-      }
-    });
+    // this.messageService.sendMessage(recipientId, this.messageContent).subscribe({
+    //   next: message => {
+    //     this.messages.update(messages => {
+    //       message.currentUserSender = true;
+    //       return [...messages, message]
+    //     });
+    //     this.messageContent = '';
+    //   }
+    // });
+
+    this.messageService.sendMessage(recipientId, this.messageContent)?.then(() => {
+      this.messageContent = '';
+    })
   }
 
   scrollToBottom() {

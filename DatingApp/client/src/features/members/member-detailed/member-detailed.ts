@@ -7,6 +7,7 @@ import { Member } from '../../../types/member';
 import { filter } from 'rxjs';
 import { AgePipe } from '../../../core/pipes/age-pipe';
 import { AccountService } from '../../../core/services/account-service';
+import { PresenceService } from '../../../core/services/presence-service';
 
 @Component({
   imports: [RouterLink, RouterLinkActive, RouterOutlet, AgePipe],
@@ -19,6 +20,7 @@ export class MemberDetailed implements OnInit {
   private route = inject(ActivatedRoute);
   protected memberService = inject(MemberService);
   private accountService = inject(AccountService);
+  protected presenceService = inject(PresenceService);
   private router = inject(Router);
   // protected member$?: Observable<Member>;
   protected member = signal<Member | undefined>(undefined);
