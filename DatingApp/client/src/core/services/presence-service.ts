@@ -4,6 +4,7 @@ import { ToastService } from './toast-service';
 import { HubConnection, HubConnectionState } from '@microsoft/signalr/dist/esm/HubConnection';
 import { HubConnectionBuilder } from '@microsoft/signalr/dist/esm/HubConnectionBuilder';
 import { User } from '../../types/user';
+import { Message } from '../../types/message';
 
 @Service()
 export class PresenceService {
@@ -39,8 +40,13 @@ export class PresenceService {
             this.onlineUsers.set(userIds);
         });
 
-        this.hubConnection.start()
-            .catch(error => console.log(error));
+        this.hubConnection.on('NewMessageReceived', (message: Message) => {
+            this.toast.info(message.senderDisplayName + ' has sent you a new message', 
+                    10000, message.senderImageUrl, `/members/${message.senderId}/messages`);
+        });
+
+        // this.hubConnection.start()
+        //     .catch(error => console.log(error));
     }
 
     stopHubConnection() {

@@ -1,4 +1,4 @@
-import { Component, effect, ElementRef, inject, OnInit, signal, ViewChild } from '@angular/core';
+import { Component, effect, ElementRef, inject, OnDestroy, OnInit, signal, ViewChild } from '@angular/core';
 import { MemberService } from '../../../core/services/member-service';
 import { Message } from '../../../types/Message';
 import { MessageService } from '../../../core/services/message-service';
@@ -14,7 +14,7 @@ import { ActivatedRoute } from '@angular/router';
   styleUrl: './member-messages.css',
   templateUrl: './member-messages.html',
 })
-export class MemberMessages implements OnInit {
+export class MemberMessages implements OnInit, OnDestroy {
   @ViewChild('messageEndRef') messageEndRef!: ElementRef;
   protected messageService = inject(MessageService);
   private memberService = inject(MemberService);
@@ -43,6 +43,7 @@ export class MemberMessages implements OnInit {
     });
   }
 
+/*
   loadMessage() {
     const memberId = this.memberService.member()?.id;
 
@@ -56,7 +57,7 @@ export class MemberMessages implements OnInit {
       });
     }
   }
-
+*/
   sendMessage() {
     const recipientId = this.memberService.member()?.id;
     if(!recipientId) return;
@@ -82,4 +83,8 @@ export class MemberMessages implements OnInit {
       }
     })
   }
+
+  ngOnDestroy(): void {
+    this.messageService.stopHubConnection();
+  }  
 }

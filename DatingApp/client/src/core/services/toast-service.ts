@@ -1,8 +1,13 @@
-import { Service } from '@angular/core';
+import { inject, Service } from '@angular/core';
+import { Router } from '@angular/router';
 
 @Service()
 export class ToastService {
-    constructor() {}
+    private router = inject(Router);
+
+    constructor() {
+        this.createToastContainer();
+    }
 
     private createToastContainer() {
         if (!document.getElementById('toast-container')) {
@@ -13,13 +18,21 @@ export class ToastService {
         }
     }
 
-    private createToastElement(message: string, alertClass: string, duration = 5000) {
+    private createToastElement(message: string, alertClass: string, duration = 500, 
+            avatar?: string, route?: string) {
         const toastContainer = document.getElementById('toast-container');
         if (!toastContainer) return;
 
         const toast = document.createElement('div');
-        toast.classList.add('alert', alertClass, 'shadow-lg');
+        toast.classList.add('alert', alertClass, 
+            'shadow-lg', 'flex', 'item-center', 'gap-3', 'cursor-pointer');
+
+        if (route) {
+            toast.addEventListener('click', ()=> this.router.navigateByUrl(route))
+        }
+
         toast.innerHTML = `
+            ${avatar ? `<img src'${avatar || '/user.png'} class='w-10 h-10 rounded'` : ''}
             <span>${message}</span>
             <button class="ml-4 btn btn-sm btm-ghost">x</button>
         `
@@ -37,18 +50,18 @@ export class ToastService {
         }, duration);
     }
 
-    success(message: string, duration?: number) {
-        this.createToastElement(message, 'alert-success', duration);
+    success(message: string, duration?: number, avatar?: string, route?: string) {
+        this.createToastElement(message, 'alert-success', duration, avatar, route);
     }
-    error(message: string, duration?: number) {
-        this.createToastElement(message, 'alert-error', duration);
-    }
-
-    warning(message: string, duration?: number) {
-        this.createToastElement(message, 'alert-warning', duration);
+    error(message: string, duration?: number, avatar?: string, route?: string) {
+        this.createToastElement(message, 'alert-error', duration, avatar, route);
     }
 
-    info(message: string, duration?: number) {
-        this.createToastElement(message, 'alert-info', duration);
+    warning(message: string, duration?: number, avatar?: string, route?: string) {
+        this.createToastElement(message, 'alert-warning', duration, avatar, route);
+    }
+
+    info(message: string, duration?: number, avatar?: string, route?: string) {
+        this.createToastElement(message, 'alert-info', duration, avatar, route);
     }
 }

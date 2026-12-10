@@ -114,6 +114,7 @@ try
     var context = services.GetRequiredService<AppDbContext>();
     var userManager = services.GetRequiredService<UserManager<AppUser>>();
     await context.Database.MigrateAsync();
+    await context.Connections.ExecuteDeleteAsync();
     // await Seed.SeedUsers(context);
     await Seed.SeedUsers(userManager); // we are going to use user manager instead of context because we are using identity framework
 
