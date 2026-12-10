@@ -25,9 +25,11 @@ builder.Services.AddDbContext<AppDbContext>(opt =>
 builder.Services.AddCors();
 builder.Services.AddScoped<ITokenService, TokenService>();
 builder.Services.AddScoped<IPhotoService, PhotoService>();
-builder.Services.AddScoped<IMemberRepository, MemberRepository>();
-builder.Services.AddScoped<IMessageRepository, MessageRepository>();
-builder.Services.AddScoped<ILikesRepository, LikesRepository>();
+builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
+// We're gonna remove all of these coz unit of work
+// builder.Services.AddScoped<IMemberRepository, MemberRepository>();
+// builder.Services.AddScoped<IMessageRepository, MessageRepository>();
+// builder.Services.AddScoped<ILikesRepository, LikesRepository>();
 builder.Services.AddScoped<LogUserActivity>();
 builder.Services.Configure<CloudnarySettings>(builder.Configuration
     .GetSection("CloudinarySettings"));

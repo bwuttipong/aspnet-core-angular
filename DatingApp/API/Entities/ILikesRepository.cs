@@ -13,6 +13,6 @@ namespace API.Entities
         Task<IReadOnlyList<string>> GetCurrentMemberLikeIds(string memberId);
         void DeleteLike(MemberLike like);
         void AddLike(MemberLike like);
-        Task<bool> SaveAllChanges();
+        // Task<bool> SaveAllChanges();
     }
 }

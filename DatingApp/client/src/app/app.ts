@@ -7,13 +7,14 @@ import { Nav } from '../layout/nav/nav';
 import { Home } from '../features/home/home';
 // import { User } from '../types/user';
 import { NgClass } from '@angular/common';
+import { ConfirmDialog } from '../shared/confirm-dialog/confirm-dialog';
 
 @Component({
   // imports: [RouterOutlet],
   selector: 'app-root',
   styleUrl: './app.css',
   templateUrl: './app.html',
-  imports: [Nav, RouterOutlet],
+  imports: [Nav, RouterOutlet, ConfirmDialog],
 })
 export class App  { // implements OnInit
     // And instead we can use an inject method that we get from angular. 

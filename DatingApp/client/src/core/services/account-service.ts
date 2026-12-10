@@ -67,11 +67,15 @@ export class AccountService {
     }
 
     logout(){
-        // localStorage.removeItem('user');
-        localStorage.removeItem('filters');
-        this.presenceService.stopHubConnection();
-        this.likesService.clearLikeIds();
-        this.currentUser.set(null);
+        this.http.post(this.baseUrl + 'account/logout', {}, {withCredentials: true}).subscribe({
+            next: () => {
+                // localStorage.removeItem('user');
+                localStorage.removeItem('filters');
+                this.likesService.clearLikeIds();
+                this.currentUser.set(null);
+                this.presenceService.stopHubConnection();
+            }
+        });
     }
 
     private getRolesFromToken(user: User): string[] {

@@ -4,10 +4,11 @@ import { ActivatedRoute, NavigationEnd, Router, RouterLink, RouterLinkActive, Ro
 import { AsyncPipe } from '@angular/common';
 import { Observable } from 'rxjs/internal/Observable';
 import { Member } from '../../../types/member';
-import { filter } from 'rxjs';
+import { filter, single } from 'rxjs';
 import { AgePipe } from '../../../core/pipes/age-pipe';
 import { AccountService } from '../../../core/services/account-service';
 import { PresenceService } from '../../../core/services/presence-service';
+import { LikesService } from '../../../core/services/likes-service';
 
 @Component({
   imports: [RouterLink, RouterLinkActive, RouterOutlet, AgePipe],
@@ -21,13 +22,22 @@ export class MemberDetailed implements OnInit {
   protected memberService = inject(MemberService);
   private accountService = inject(AccountService);
   protected presenceService = inject(PresenceService);
+  protected likesService = inject(LikesService);
   private router = inject(Router);
   // protected member$?: Observable<Member>;
   protected member = signal<Member | undefined>(undefined);
   protected title = signal<string | undefined>('Profile');
+  private routeId = signal<string | null>(null);
   protected isCurrentUser = computed(() => {
     return this.accountService.currentUser()?.id === this.route.snapshot.paramMap.get('id');
   });
+  protected hasLiked = computed(() => this.likesService.likeIds().includes(this.routeId()!));
+
+  constructor() {
+    this.route.paramMap.subscribe(params => {
+      this.routeId.set(params.get('id'));
+    })
+  }
 
   ngOnInit() {
     // this.member$ = this.loadMember();

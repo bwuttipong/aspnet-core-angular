@@ -98,9 +98,9 @@ namespace API.Data
                 .ExecuteDeleteAsync();
         }
 
-        public async Task<bool> SaveAllAsync()
-        {
-            return await context.SaveChangesAsync() > 0 ;
-        }
+        // public async Task<bool> SaveAllAsync()
+        // {
+        //     return await context.SaveChangesAsync() > 0 ;
+        // }
     }
 }

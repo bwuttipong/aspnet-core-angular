@@ -18,13 +18,14 @@ export class Nav implements OnInit {
   protected busyService = inject(BusyService);
   private router = inject(Router);
   private toast = inject(ToastService);
-  protected creds: any = {
-    email: 'bob@test.com',
-    password: 'password'
-  }
-
+  protected creds: any = {};
+  // protected creds: any = {
+  //   email: 'bob@test.com',
+  //   password: 'password'
+  // }
   protected selectedTheme = signal<string>(localStorage.getItem('theme') || 'light');
   protected themes = themes;
+  protected loading = signal(false);
 
   ngOnInit(): void {
     document.documentElement.setAttribute('data-theme', this.selectedTheme());
@@ -35,14 +36,19 @@ export class Nav implements OnInit {
     localStorage.setItem('theme', theme);
     document.documentElement.setAttribute('data-theme', theme);
     const elem = document.activeElement as HTMLElement;
-    if (elem) {
-      elem.blur();
-    }
+    if (elem) elem.blur();
+    
+  }
+
+  handleSelectUserItem() {
+    const elem = document.activeElement as HTMLDivElement;
+    if (elem) elem.blur();
   }
   // protected loggedIn = signal(false);
 
   login() {
     // console.log(this.creds);
+    this.loading.set(true);
     this.accountService.login(this.creds).subscribe({
       next: result => {
         this.router.navigateByUrl('/members');
@@ -53,7 +59,8 @@ export class Nav implements OnInit {
       },
       error: error => {
         this.toast.error(error.error)
-      }
+      },
+      complete: () => this.loading.set(false)
     });
   }
 

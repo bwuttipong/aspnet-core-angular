@@ -15,8 +15,7 @@ using Group = API.Entities.Group;
 namespace API.SignalR
 {
     [Authorize]
-    public class MessageHub(IMessageRepository messageRepository, 
-        MemberRepository memberRepository, IHubContext<PresenceHub> presenceHub): Hub
+    public class MessageHub(IUnitOfWork uow, IHubContext<PresenceHub> presenceHub): Hub
     {
         public override async Task OnConnectedAsync()
         {
@@ -27,15 +26,15 @@ namespace API.SignalR
             var groupName = GetGroupName(GetUserId(), otherUser);
             await Groups.AddToGroupAsync(Context.ConnectionId, groupName);
 
-            var messages = await messageRepository.GetMessageThread(GetUserId(), otherUser);
+            var messages = await uow.MessageRepository.GetMessageThread(GetUserId(), otherUser);
 
             await Clients.Group(groupName).SendAsync("ReceiveMessageThread", messages);
         }
 
         public async Task SendMessage(CreateMessageDto createMessageDto)
         {
-            var sender = await memberRepository.GetMemberByIdAsync(GetUserId());
-            var recipient = await memberRepository.GetMemberByIdAsync(createMessageDto.RecipientId);
+            var sender = await uow.MemberRepository.GetMemberByIdAsync(GetUserId());
+            var recipient = await uow.MemberRepository.GetMemberByIdAsync(createMessageDto.RecipientId);
 
             if (recipient == null || sender == null || sender.Id == createMessageDto.RecipientId)
                 throw new HubException("Cannot send message");
@@ -48,7 +47,7 @@ namespace API.SignalR
             };
 
             var groupName = GetGroupName(sender.Id, recipient.Id);
-            var group = await messageRepository.GetMessageGroup(groupName);
+            var group = await uow.MessageRepository.GetMessageGroup(groupName);
             var userInGroup = group != null && group.Connections.Any(x => 
                 x.UserId == message.RecipientId);
 
@@ -57,9 +56,9 @@ namespace API.SignalR
                 message.DateRead = DateTime.UtcNow;
             }
 
-            messageRepository.AddMessage(message);
+            uow.MessageRepository.AddMessage(message);
 
-            if (await messageRepository.SaveAllAsync())
+            if (await uow.Complete())
             {
                 // var group = GetGroupName(sender.Id, recipient.Id);
                 await Clients.Group(groupName).SendAsync("NewMessage", message.ToDto());
@@ -81,18 +80,18 @@ namespace API.SignalR
 
         private async Task<bool> AddToGroup(string groupName)
         {
-            var group = await messageRepository.GetMessageGroup(groupName);
+            var group = await uow.MessageRepository.GetMessageGroup(groupName);
             var conection = new Connection(Context.ConnectionId, GetUserId());
 
             if (group == null)
             {
                 group = new Group(groupName);
-                messageRepository.AddGroup(group);
+                uow.MessageRepository.AddGroup(group);
             }
 
             group.Connections.Add(conection);
 
-            return await messageRepository.SaveAllAsync();
+            return await uow.Complete();
         }
 
         private static string GetGroupName(string? caller, string? other)
